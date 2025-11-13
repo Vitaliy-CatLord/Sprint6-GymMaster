@@ -3,38 +3,12 @@ import java.util.Scanner;
 import java.util.TreeMap;
 
 public class Timetable {
-
-    private static HashMap<DayOfWeek, TreeMap<TimeOfDay, TrainingSession>> timetable = new HashMap<>();
-    private static Scanner scanner = new Scanner(System.in);
-
-
-
-
-
+    //типо локальная база данных расписания занятий
+    private static final HashMap<DayOfWeek, TreeMap<TimeOfDay, TrainingSession>> timetable = new HashMap<>();
+    private static final Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
         boolean running = true;
-
-//        Coach coach = new Coach("Васильев", "Николай", "Сергеевич");
-//
-//        Group groupAdult = new Group("Акробатика для взрослых", Age.ADULT, 90);
-//        TrainingSession thursdayAdultTrainingSession = new TrainingSession(groupAdult, coach,
-//                DayOfWeek.THURSDAY, new TimeOfDay(20, 0));
-//
-//        addNewTrainingSession(thursdayAdultTrainingSession);
-//
-//        Group groupChild = new Group("Акробатика для детей", Age.CHILD, 60);
-//        TrainingSession mondayChildTrainingSession = new TrainingSession(groupChild, coach,
-//                DayOfWeek.MONDAY, new TimeOfDay(13, 0));
-//        TrainingSession thursdayChildTrainingSession = new TrainingSession(groupChild, coach,
-//                DayOfWeek.THURSDAY, new TimeOfDay(13, 0));
-//        TrainingSession saturdayChildTrainingSession = new TrainingSession(groupChild, coach,
-//                DayOfWeek.SATURDAY, new TimeOfDay(10, 0));
-//
-//        addNewTrainingSession(mondayChildTrainingSession);
-//        addNewTrainingSession(thursdayChildTrainingSession);
-//        addNewTrainingSession(saturdayChildTrainingSession);
-
         while(running) {
             System.out.println();
             showMenu();
@@ -46,6 +20,10 @@ public class Timetable {
                     break;
                 case 1:
                     TreeMap<TimeOfDay, TrainingSession> timetableOfDay = getTrainingSessionsForDay(userDayOfWeek());
+                    if(timetableOfDay==null){
+                        System.out.println("В этот день занятий нет");
+                        break;
+                    }
                     for (TimeOfDay time : timetableOfDay.keySet()) {
                         TrainingSession trainingSession= timetableOfDay.get(time);
                         System.out.println(trainingSession);
@@ -60,7 +38,8 @@ public class Timetable {
                 case 4:
                     HashMap<Coach, Integer> coachesHours = getCountByCoaches(timetable);
                     for (Coach coach : coachesHours.keySet()) {
-                        System.out.println(coach.getSurname() + " : " + coachesHours.get(coach) + "занятий.");
+                        System.out.println(coach.getSurname() + " " + coach.getName() + " " + coach.getMiddleName()
+                                + " : " + coachesHours.get(coach) + " занятиий(я).");
                     }
                     break;
                 default:
@@ -113,6 +92,8 @@ public class Timetable {
         return new Coach(surname, name, middleName);
     }
 
+
+    //можно было бы всю логику и действия впихнуть в методы, но тогда сложнее юнит-тесты, тк те ничего не вернут
     public static TreeMap<TimeOfDay, TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
         //сложность должна быть О(1)
         return timetable.get(dayOfWeek);
@@ -128,14 +109,14 @@ public class Timetable {
         if (timetable.containsKey(trainingSession.getDayOfWeek())) { //если есть день с занятиями
             timetable.get(trainingSession.getDayOfWeek()).put(trainingSession.getTimeOfDay(), trainingSession);
         } else { // еслми такого дня с занятиями еще нет
-            TreeMap<TimeOfDay, TrainingSession> timetableOfDay = new TreeMap<>();// надо создать компаратор
+            TreeMap<TimeOfDay, TrainingSession> timetableOfDay = new TreeMap<>();
             timetableOfDay.put(trainingSession.getTimeOfDay(), trainingSession);
             timetable.put(trainingSession.getDayOfWeek(), timetableOfDay);
         }
     }
 
     public static HashMap<Coach, Integer>  getCountByCoaches(HashMap<DayOfWeek, TreeMap<TimeOfDay, TrainingSession>>  timetable){
-        //создаем таблицу тренер- количество занятий(часов занятий по 1 часу)
+        //создаем таблицу тренер-- количество занятий
         HashMap<Coach, Integer> coachHours = new HashMap<>();
         for (DayOfWeek day : timetable.keySet()) {
             TreeMap<TimeOfDay, TrainingSession> timetableOfDay = timetable.get(day);
@@ -152,8 +133,12 @@ public class Timetable {
         return coachHours;
     }
 
+    public static HashMap<DayOfWeek, TreeMap<TimeOfDay, TrainingSession>> getTimetable() {
+        return timetable;
+    }
 
-
-
+    public static void clear() {
+        timetable.clear();
+    }
 
 }
