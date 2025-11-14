@@ -9,7 +9,7 @@ import java.util.TreeMap;
 public class TimetableTest {
 
     @Test
-    void testGetTrainingSessionsForDaySingleSession() {
+    void testGetOneAnNoTrainingDifferentDay() {
         Timetable timetable = new Timetable();
         timetable.clear(); //зачищаем таблицу перед тестом, тк та статик
         Group group = new Group("Акробатика для детей", Age.CHILD, 60);
@@ -93,7 +93,7 @@ public class TimetableTest {
     }
 
     @Test
-    void testCoachHoursForOneCoachAndOneTrainingSession() {
+    void testGetCoachHoursOneCoachOneSesssion() {
         Timetable timetable = new Timetable();
         timetable.clear(); //зачищаем таблицу перед тестом, тк та статик
         Group group = new Group("Акробатика для детей", Age.CHILD, 60);
